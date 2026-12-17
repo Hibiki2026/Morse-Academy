@@ -15,6 +15,20 @@ const chapters=[
 ['自分で送信する','覚えた符号を使って自分で伝えてみよう。短点は1単位、長点は3単位の長さ。','文字を入力して符号に変換する練習もできるよ。','ABCDEFGHIJKLMNOPQRSTUVWXYZ'],
 ['卒業テスト','ここまでの文字と数字を総復習。80%以上の正答を目指そう。','アルファベット全26字と数字10字が対象。','ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789']
 ];
+(function importOldAcademyProgress(){
+  const m=/^#morse-v1=([0-9a-f]{3})([sn-])$/.exec(location.hash);
+  if(!m||parseInt(m[1],16)>1023)return;
+  try{
+    let saved=[];
+    try{saved=JSON.parse(localStorage.getItem('morse_done')||'[]')}catch{}
+    const done=new Set((Array.isArray(saved)?saved:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<10));
+    for(let i=0;i<10;i++)if(parseInt(m[1],16)&(1<<i))done.add(i);
+    if(done.size)localStorage.setItem('morse_done',JSON.stringify([...done].sort((a,b)=>a-b)));
+    const mode=localStorage.getItem('morse_mode');
+    if(mode!=='sound'&&mode!=='silent'&&m[2]!=='-')localStorage.setItem('morse_mode',m[2]==='s'?'sound':'silent');
+    history.replaceState(history.state,'',location.pathname+location.search);
+  }catch{}
+})();
 let mode=localStorage.getItem('morse_mode')||'', done=new Set(JSON.parse(localStorage.getItem('morse_done')||'[]')),page=0,quiz=null,audio=null;
 function chooseMode(){document.getElementById('modal').style.display='flex'}
 function setMode(v){mode=v;localStorage.setItem('morse_mode',v);document.getElementById('modal').style.display='none';render()}
